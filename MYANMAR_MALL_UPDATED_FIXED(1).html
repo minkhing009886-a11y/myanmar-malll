@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090909">
+<title>MYANMAR MALL</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--gold:#e7bd62;--muted:#aaa;--line:#2c2c2c;--white:#f7f4ed;--red:#e56b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;padding-bottom:78px}
+header{position:sticky;top:0;z-index:5;background:#0b0b0bf2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:1px;color:var(--gold);font-size:20px}.tag{font-size:10px;color:var(--muted);letter-spacing:2px}
+button,input,textarea,select{font:inherit}button{border:0;cursor:pointer}.iconbtn{background:var(--panel2);color:var(--gold);padding:9px 12px;border-radius:12px}
+main{max-width:760px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+h1{font-size:23px;margin:8px 0 4px}h2{font-size:18px;margin:20px 0 12px}.sub{color:var(--muted);font-size:13px}
+.hero{background:linear-gradient(130deg,#30230e,#15120c 55%,#171717);border:1px solid #70572b;border-radius:20px;padding:20px;margin:10px 0 18px}
+.hero b{font-size:23px;color:var(--gold)}.hero p{color:#d2c6ad;font-size:13px;line-height:1.7}
+.search{width:100%;padding:13px 15px;background:var(--panel);border:1px solid var(--line);border-radius:13px;color:white;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.chips{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.chip{white-space:nowrap;background:var(--panel);border:1px solid var(--line);color:#ddd;padding:8px 13px;border-radius:30px;font-size:12px}.chip.selected{border-color:var(--gold);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.photo{height:125px;background:linear-gradient(135deg,#292929,#171717);display:grid;place-items:center;font-size:48px}.cardbody{padding:11px}.name{font-size:14px;font-weight:700}.price{color:var(--gold);font-weight:800;margin:6px 0}.small{font-size:11px;color:var(--muted)}
+.goldbtn{background:var(--gold);color:#16120a;border-radius:11px;padding:10px 13px;font-weight:800}.outline{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:11px;padding:9px 12px}.full{width:100%;margin-top:10px}.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.field{width:100%;background:#101010;color:white;border:1px solid #383838;border-radius:11px;padding:12px;margin:6px 0 12px;outline:none}.field:focus{border-color:var(--gold)}label{font-size:12px;color:#d5c7a8}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#101010;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;color:#999;font-size:10px;display:grid;gap:3px;justify-items:center;min-width:54px}nav button span{font-size:19px}nav button.active{color:var(--gold)}
+.listitem{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.avatar{width:42px;height:42px;border-radius:50%;background:#302712;color:var(--gold);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.msg{background:#242424;border-radius:14px;padding:10px 12px;margin:8px 0;max-width:85%;font-size:13px}.mine{background:#493719;margin-left:auto;color:#fff}.chatinput{display:flex;gap:8px;margin-top:12px}.chatinput input{flex:1;min-width:0}
+.badge{font-size:10px;color:var(--gold);border:1px solid #70572b;border-radius:20px;padding:3px 7px}.name-mark{font-size:13px;margin-left:4px;vertical-align:middle}.unread-count{background:#e65d70;color:white;border-radius:20px;padding:2px 7px;font-size:10px;font-weight:800}
+.notice{font-size:12px;color:#cdbd9c;line-height:1.7;background:#211b10;border:1px solid #594522;border-radius:12px;padding:11px}
+.empty{text-align:center;padding:32px 10px;color:var(--muted)}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:150px}}
+
+
+body.auth-required{padding:0;min-height:100vh}
+body.auth-required header,body.auth-required main,body.auth-required nav{display:none!important}
+#entryScreen{display:none;min-height:100vh;width:100%;max-width:560px;margin:0 auto;padding:34px 18px 40px}
+body.auth-required #entryScreen{display:block}
+.entry-brand{font-size:24px;font-weight:900;letter-spacing:1px;color:var(--gold);text-align:center;margin-top:28px}
+.entry-tag{text-align:center;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
+.entry-title{text-align:center;margin:38px 0 4px}
+.entry-desc{text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px}
+#entryScreen #authGate{margin-top:18px}
+
+
+/* FACEBOOK-LITE STYLE PRODUCT POSTS + INBOX */
+#sellerBox{display:none!important}
+.post-feed{display:grid;gap:14px;margin:12px 0 24px}
+.post-card{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.post-head{display:flex;align-items:center;gap:10px;padding:12px}
+.post-user{flex:1;min-width:0}.post-user b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-photo{display:block;width:100%;max-height:440px;object-fit:cover;background:#111}
+.post-photo-empty{height:165px;display:grid;place-items:center;background:#222;font-size:52px}
+.post-content{padding:12px}.post-product{font-weight:800;font-size:15px}.post-caption{font-size:13px;line-height:1.65;white-space:pre-wrap;margin:7px 0;color:#e8e3d9}
+.post-price{font-size:17px;color:var(--gold);font-weight:900;margin:8px 0}
+.post-actions{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.post-actions button{flex:1;min-width:65px;background:#242424;color:#eee;padding:9px 5px;border-radius:10px;font-size:11px}.post-actions button.liked{color:#ff7188}
+.comments{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.comment-line{font-size:12px;padding:5px 0;line-height:1.5}
+.comment-form{display:flex;gap:7px;margin-top:8px}.comment-form input{min-width:0;flex:1;margin:0}
+.chat-layout{display:grid;grid-template-columns:1fr;gap:10px}.inbox-list{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel)}
+.inbox-item{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line);cursor:pointer}.inbox-item:last-child{border-bottom:0}
+.inbox-info{flex:1;min-width:0}.inbox-info b{display:block;font-size:13px}.inbox-info .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.conversation{display:none;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;min-height:330px}
+.conversation-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.conversation-messages{min-height:180px;max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:5px}.message-time{font-size:9px;color:#aaa;margin-top:4px}
+.chat-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:12px}.post-hint{font-size:12px;color:var(--muted);line-height:1.6}
+@media(min-width:600px){.chat-layout{grid-template-columns:280px 1fr}.conversation{display:block}.conversation-messages{max-height:55vh}}
+
+</style>
+</head>
+<body class="auth-required">
+<section id="entryScreen">
+  <div class="entry-brand">🖤 MYANMAR MALL</div>
+  <div class="entry-tag">SHOP • CHAT • CONNECT</div>
+  <h1 class="entry-title">မင်္ဂလာပါ</h1>
+  <p class="entry-desc">ဆက်လက်အသုံးပြုရန် အကောင့်ဖွင့်ပါ သို့မဟုတ် အကောင့်ဝင်ပါ။</p>
+  <div class="box" id="authGate">
+  <div id="registerBox">
+    <div id="signupChoice">
+      <h2>🔐 အကောင့်ဖွင့်ရန်</h2>
+      <p class="sub">အရင်ဆုံး အကောင့်အမျိုးအစား ရွေးပါ။</p>
+      <button class="goldbtn full" onclick="chooseSignup('gmail')">Gmail ဖြင့် အကောင့်ဖွင့်မယ်</button>
+      <button class="outline full" onclick="showLogin()">အကောင့်ရှိပြီးသားလား။ ဝင်ရန်</button>
+    </div>
+    <div id="signupDetails" style="display:none">
+      <div id="gmailSignupBtn" style="display:none">
+        <h2>📧 Gmail ချိတ်ဆက်ရန်</h2>
+        <p class="sub">အရင်ဆုံး Google အကောင့်ကို ချိတ်ဆက်ပါ။</p>
+        <button class="goldbtn full" onclick="startGoogleSignup()">Google အကောင့် ချိတ်ဆက်မယ်</button>
+      </div>
+      <div id="personalDetailsArea" style="display:none">
+        <h2>ကိုယ်ရေးအချက်အလက်</h2>
+        <label>အမည်</label><input id="userName" class="field" placeholder="သင့်အမည်">
+        <label>မွေးသက္ကရာဇ်</label><input id="userDob" class="field" type="date">
+        <button class="goldbtn full" onclick="continueToPassword()">ဆက်လက်ရန်</button>
+      </div>
+      <button id="signupBackBtn" class="outline full" onclick="backSignupChoice()">နောက်သို့</button>
+    </div>
+  </div>
+  <div id="passwordSetupBox" style="display:none">
+    <h2>🔑 ကိုယ်ပိုင် Password သတ်မှတ်ရန်</h2><p class="sub" id="passwordHint">အနည်းဆုံး ၈ လုံး ထည့်ပါ။</p>
+    <div id="passwordEmailWrap" style="display:none"><label>Email လိပ်စာ</label><input id="passwordEmail" class="field" type="email" placeholder="name@gmail.com"></div>
+    <label>Password အသစ်</label><input id="newPassword" class="field" type="password" autocomplete="new-password" placeholder="Password အသစ်">
+    <label>Password ပြန်ထည့်ပါ</label><input id="confirmNewPassword" class="field" type="password" autocomplete="new-password" placeholder="ထပ်မံထည့်ပါ">
+    <button class="goldbtn full" onclick="setInitialPassword()">Password သိမ်းမယ်</button>
+  </div>
+  <div id="loginBox" style="display:none">
+    <h2>အကောင့်ဝင်ရန်</h2><p class="sub">အကောင့်ဖွင့်ပြီးသား Email နှင့် Password ဖြင့် ဝင်ပါ။</p>
+    <label>Email</label><input id="loginContact" class="field" type="email" placeholder="name@gmail.com">
+    <label>Password</label><input id="loginPassword" class="field" type="password" placeholder="ကိုယ်ပိုင် Password">
+    <button class="goldbtn full" onclick="loginUser()">အကောင့်ဝင်မယ်</button>
+    <button class="outline full" onclick="resetLoginPassword()">Password မေ့သွားပါသလား။ Gmail ဖြင့် ပြန်ယူရန်</button>
+    <button class="outline full" onclick="showRegister()">အကောင့်အသစ်ဖွင့်ရန်</button>
+  </div>
+</div>
+</section>
+
+<header><div><div class="brand">🖤 MYANMAR MALL</div><div class="tag">SHOP • CHAT • CONNECT</div></div><button class="iconbtn" onclick="showPage('profile')">👤</button></header>
+<main>
+<section id="home" class="page">
+ <div class="hero"><span class="badge">V1 DEMO</span><h1>မြန်မာ့ Online Mall မှ ကြိုဆိုပါတယ်</h1><b>Shop Smart. Chat Easy.</b><p>ပစ္စည်းရှာဖွေ၊ ဈေးနှုန်းနှိုင်းယှဉ်ပြီး ရောင်းသူနဲ့ တိုက်ရိုက်စကားပြောနိုင်မယ့် နေရာ။</p><button class="goldbtn" onclick="showPage('shop')">စျေးဝယ်မယ် →</button></div>
+ <input class="search" placeholder="🔍 ပစ္စည်းရှာရန်..." oninput="searchProducts(this.value)">
+ <h2>အမျိုးအစားများ</h2><div class="chips"><button class="chip selected" onclick="filterCat('အားလုံး',this)">အားလုံး</button><button class="chip" onclick="filterCat('Technology',this)">📱 Technology</button><button class="chip" onclick="filterCat('အထည်လူသုံးကုန်',this)">👕 အထည်လူသုံးကုန်</button><button class="chip" onclick="filterCat('အိမ်ခြံမြေကား',this)">🏠🚗 အိမ်ခြံမြေကား</button><button class="chip" onclick="filterCat('စားသောက်ကုန်',this)">🍎 စားသောက်ကုန်</button><button class="chip" onclick="filterCat('စက်ပစ္စည်း',this)">⚙️ စက်ပစ္စည်း</button></div>
+ <div class="row between"><h2>လူကြိုက်များသော ပစ္စည်းများ</h2><button class="outline" onclick="showPage('shop')">အားလုံးကြည့်ရန်</button></div><div id="homeProducts" class="grid"></div>
+ <div class="row between"><h2>🛍️ ရောင်းသူများ၏ ပို့စ်များ</h2><button class="goldbtn" onclick="openCreatePost()">＋ ပစ္စည်းတင်ရန်</button></div>
+ <div id="homePosts" class="post-feed"><div class="empty">ပို့စ်များ ဖွင့်နေသည်...</div></div>
+</section>
+<section id="shop" class="page"><h1>🛍️ Shopping</h1><p class="sub">ပစ္စည်းများကို ရှာဖွေဝယ်ယူပါ။</p><input class="search" placeholder="ပစ္စည်းအမည် ရှာရန်..." oninput="searchProducts(this.value)"><div class="chips"><button class="chip selected" onclick="filterCat('အားလုံး',this)">အားလုံး</button><button class="chip" onclick="filterCat('Technology',this)">📱 Technology</button><button class="chip" onclick="filterCat('အထည်လူသုံးကုန်',this)">👕 အထည်လူသုံးကုန်</button><button class="chip" onclick="filterCat('အိမ်ခြံမြေကား',this)">🏠🚗 အိမ်ခြံမြေကား</button><button class="chip" onclick="filterCat('စားသောက်ကုန်',this)">🍎 စားသောက်ကုန်</button><button class="chip" onclick="filterCat('စက်ပစ္စည်း',this)">⚙️ စက်ပစ္စည်း</button></div><h2>ရောင်းသူများ တင်ထားသော ပစ္စည်းများ</h2><div id="shopPosts" class="post-feed"><div class="empty">ပို့စ်များ ဖွင့်နေသည်...</div></div><h2>အခြားပစ္စည်းများ</h2><div id="shopProducts" class="grid"></div></section>
+<section id="cart" class="page"><h1>🛒 ခြင်းတောင်း</h1><div id="cartItems"></div><div id="cartTotal"></div></section>
+<section id="chat" class="page"><h1>💬 Chat</h1><p class="sub">သင့်ဆီကို စာပို့ထားသူများနှင့် အပြန်အလှန် စာပို့နိုင်ပါသည်။</p><div class="chat-layout"><div><h2 style="margin-top:8px">📥 စာပို့ထားသူများ</h2><div id="chatInbox" class="inbox-list"><div class="chat-empty">Chat မရှိသေးပါ။ ပစ္စည်းပို့စ်မှ ရောင်းသူကို စာပို့နိုင်ပါသည်။</div></div></div><div id="chatConversation" class="conversation"><div class="chat-empty">စကားပြောရန် Inbox ထဲမှ အကောင့်တစ်ခုကို ရွေးပါ။</div></div></div><div class="notice" style="margin-top:12px">Chat ကို Firebase Cloud Firestore ဖြင့် အကောင့်အချင်းချင်း ချိတ်ဆက်ထားသည်။ Internet နှင့် Firestore Database ဖွင့်ထားရန် လိုအပ်ပါသည်။</div></section>
+<section id="createPost" class="page"><h1>📸 ပစ္စည်းပို့စ်တင်ရန်</h1><p class="sub">ရောင်းသူအကောင့်ဖြင့် ပစ္စည်းအကြောင်းနှင့် ဈေးနှုန်းကို တင်ပါ။</p><div class="box"><label>ပစ္စည်းအမည်</label><input id="postProductName" class="field" maxlength="90" placeholder="ဥပမာ - အမျိုးသား T-Shirt"><label>Caption / ပစ္စည်းအကြောင်း</label><textarea id="postCaption" class="field" rows="4" maxlength="1200" placeholder="ပစ္စည်းအကြောင်း၊ အရည်အသွေး၊ မှာယူပုံ စသည်..."></textarea><label>ဈေးနှုန်း (ကျပ်)</label><input id="postPrice" class="field" type="number" min="0" placeholder="ဥပမာ - 25000"><label>အမျိုးအစား</label><select id="postCategory" class="field"><option>Technology</option><option>အထည်လူသုံးကုန်</option><option>အိမ်ခြံမြေကား</option><option>စားသောက်ကုန်</option><option>စက်ပစ္စည်း</option></select><label>ပစ္စည်းဓာတ်ပုံ (မဖြစ်မနေ မဟုတ်ပါ)</label><input id="postPhoto" class="field" type="file" accept="image/*"><p class="post-hint">ဓာတ်ပုံကို အရွယ်အစားလျှော့ပြီး သိမ်းမည်။</p><button class="goldbtn full" onclick="publishPost()">🚀 ပို့စ်တင်မယ်</button><button class="outline full" onclick="showPage('home')">နောက်သို့</button></div></section>
+<section id="profile" class="page active">
+<h1>👤 Account</h1>
+<div id="profileState" class="box"></div>
+<div class="box" id="sellerTools" style="display:none"><h2>🏪 ရောင်းသူအကောင့်</h2><p class="sub">ဆိုင်အမည်သတ်မှတ်ပြီး ပစ္စည်းပို့စ်တင်နိုင်ပါသည်။ ရောင်းသူအကောင့်အတွက် အသက် ၁၈ နှစ်ပြည့်ရန် လိုအပ်ပါသည်။</p><label>ဆိုင်အမည်</label><input id="sellerStoreName" class="field" maxlength="60" placeholder="ဥပမာ - MINKHAING Shop"><button class="goldbtn full" onclick="saveSellerAccount()">ဆိုင်အကောင့် သိမ်းမယ်</button><p id="sellerAccountStatus" class="small">ဆိုင်အကောင့် မဖွင့်ရသေးပါ။</p><button class="outline full" onclick="openCreatePost()">＋ ပစ္စည်းပို့စ်တင်ရန်</button></div>
+
+<div class="box" id="sellerBox" style="display:none">
+  <h2>🏪 Sellers လျှောက်ရန်</h2><p class="sub">အသက် ၁၈ နှစ်ပြည့်သူများသာ လျှောက်ထားနိုင်သည်။</p>
+  <label>မှတ်ပုံတင်အမည်</label><input id="sellerName" class="field" placeholder="NRC ပေါ်ရှိအမည်">
+  <label>ဆိုင်အမည်</label><input id="storeName" class="field" placeholder="ဆိုင်အမည်">
+  <label>မှတ်ပုံတင်အမှတ်</label><input id="nrc" class="field" placeholder="NRC အမှတ်">
+  <button class="outline full" onclick="getLocation()">📍 ဆိုင်တည်နေရာ ခွင့်ပြုရန်</button><p id="locStatus" class="small">တည်နေရာ မရယူရသေးပါ။</p>
+  <button class="goldbtn full" onclick="applySeller()">Seller လျှောက်လွှာတင်မယ်</button>
+  <button class="outline full" onclick="logoutUser()">↩ အကောင့်ထွက်ရန်</button>
+</div>
+</section>
+<section id="developer" class="page"><h1>🔐 Developer Console</h1><p class="sub">Developer သီးသန့် စီမံခန့်ခွဲမှု</p><div class="notice">Server-side Developer ခွင့်ပြုချက် အတည်ပြုပြီးမှသာ စီမံခန့်ခွဲမှု လုပ်ဆောင်နိုင်ပါသည်။ လက်ရှိ HTML ဖိုင်တစ်ခုတည်းဖြင့် User အကောင့်များကို ပိတ်/ဖွင့်ခြင်း၊ စာရင်းအပြည့်အစုံကြည့်ခြင်း မလုပ်နိုင်ပါ။</div><div class="box"><b>Developer Gmail</b><p class="small">minkhing009886@gmail.com</p><div id="developerStatus" class="small">ခွင့်ပြုချက် စစ်ဆေးနေသည်...</div></div><div class="box"><h2>🏷️ အမည်ဘေး Badge စီမံရန်</h2><p class="small">အသုံးပြုသူ UID ထည့်ပြီး Developer ကသာ Badge ပေး/ဖြုတ်နိုင်သည်။</p><label>အသုံးပြုသူ UID</label><input id="badgeTargetUid" class="field" placeholder="Firebase User UID"><label>Badge အမျိုးအစား</label><select id="badgeType" class="field"><option value="blue">🔵 Blue mark</option><option value="green">🟢 Green mark</option><option value="black">⚫ Black mark</option></select><button class="goldbtn full" onclick="mallGrantBadge()">Badge ပေးမယ်</button><button class="outline full" onclick="mallRevokeBadge()">Badge ဖြုတ်မယ်</button><div id="badgeAdminStatus" class="small"></div></div><div class="box"><h2>အခြားစီမံခန့်ခွဲမှု</h2><div id="developerTools" class="small">User အကောင့်ပိတ်/ဖွင့်ခြင်းနှင့် Security Logs အတွက် သီးခြား Server API လိုအပ်ပါသည်။</div></div></section>
+</main>
+<nav>
+<button onclick="showPage('home',this)"><span>⌂</span>ပင်မ</button>
+<button onclick="showPage('shop',this)"><span>🛍</span>ဆိုင်</button>
+<button onclick="showPage('cart',this)"><span>🛒</span>ခြင်းတောင်း</button>
+<button onclick="showPage('chat',this)"><span>💬</span>Chat</button>
+<button class="active" onclick="showPage('profile',this)"><span>👤</span>Account</button>
+
+</nav>
+<script>
+const products = [
+ {id:1,name:'အမျိုးသား T-Shirt',cat:'အထည်လူသုံးကုန်',price:18000,icon:'👕',seller:'Golden Shop'},
+ {id:2,name:'Wireless Earbuds',cat:'Technology',price:35000,icon:'🎧',seller:'Tech MM'},
+ {id:3,name:'အမျိုးသမီး Handbag',cat:'အထည်လူသုံးကုန်',price:28000,icon:'👜',seller:'Fashion House'},
+ {id:4,name:'စားပွဲတင် မီးအိမ်',cat:'စက်ပစ္စည်း',price:22000,icon:'💡',seller:'Home Living'},
+ {id:5,name:'Smart Phone',cat:'Technology',price:320000,icon:'📱',seller:'Tech MM'},
+ {id:6,name:'Skincare Set',cat:'အထည်လူသုံးကုန်',price:45000,icon:'🧴',seller:'Beauty Store'}
+];
+let cart = JSON.parse(localStorage.getItem('mm_cart') || '[]');
+let currentCat = 'အားလုံး', loc = null;
+function money(n){ return n.toLocaleString('en-US') + ' ကျပ်'; }
+function productCard(p){
+ return `<article class="card"><div class="photo">${p.icon}</div><div class="cardbody"><div class="name">${p.name}</div><div class="small">${p.seller}</div><div class="price">${money(p.price)}</div><div class="row"><button class="goldbtn" style="flex:1" onclick="addCart(${p.id})">ခြင်းထဲထည့်</button><button class="outline" onclick="showPage('chat')">💬</button></div></div></article>`;
+}
+function renderProducts(q=''){
+ const list = products.filter(p => (currentCat === 'အားလုံး' || p.cat === currentCat) && p.name.toLowerCase().includes(q.toLowerCase()));
+ document.getElementById('homeProducts').innerHTML = list.slice(0,4).map(productCard).join('');
+ document.getElementById('shopProducts').innerHTML = list.map(productCard).join('') || '<div class="empty">ပစ္စည်းမတွေ့ပါ။</div>';
+}
+function searchProducts(q){ renderProducts(q); }
+function filterCat(c,el){
+ currentCat=c; document.querySelectorAll('.chips .chip').forEach(x=>{x.classList.remove('selected');if(x.getAttribute('onclick')?.includes("'"+c+"'"))x.classList.add('selected');});
+ if(el) el.classList.add('selected'); renderProducts();
+ if(window.mallPosts && window.mallRenderPosts) window.mallRenderPosts(window.mallPosts);
+}
+function addCart(id){ cart.push(id); localStorage.setItem('mm_cart',JSON.stringify(cart)); alert('ခြင်းတောင်းထဲ ထည့်ပြီးပါပြီ။'); }
+function renderCart(){
+ const el=document.getElementById('cartItems'); let total=0;
+ if(!cart.length){el.innerHTML='<div class="empty">ခြင်းတောင်းထဲမှာ ပစ္စည်းမရှိသေးပါ။</div>';document.getElementById('cartTotal').innerHTML='';return;}
+ el.innerHTML=cart.map((id,i)=>{const p=products.find(x=>x.id===id);if(!p)return '';total+=p.price;return `<div class="listitem"><div class="avatar">${p.icon}</div><div style="flex:1"><b>${p.name}</b><div class="small">${money(p.price)}</div></div><button class="outline" onclick="removeCart(${i})">ဖယ်မယ်</button></div>`;}).join('');
+ document.getElementById('cartTotal').innerHTML=`<div class="box"><div class="row between"><b>စုစုပေါင်း</b><b class="price">${money(total)}</b></div><button class="goldbtn full" onclick="alert('Checkout ကို Online Order Server ချိတ်ပြီးမှ အသုံးပြုနိုင်ပါမယ်။')">Order တင်မယ်</button></div>`;
+}
+function removeCart(i){cart.splice(i,1);localStorage.setItem('mm_cart',JSON.stringify(cart));renderCart();}
+function sendMsg(){
+ const input=document.getElementById('chatText'),v=input.value.trim();if(!v)return;
+ const d=document.createElement('div');d.className='msg mine';d.textContent=v;
+ document.getElementById('messages').appendChild(d);input.value='';
+ d.scrollIntoView({block:'end',behavior:'smooth'});
+}
+function getLocation(){
+ if(!navigator.geolocation){alert('ဒီ Browser မှာ Location မရနိုင်ပါ။');return;}
+ navigator.geolocation.getCurrentPosition(pos=>{
+  loc={lat:pos.coords.latitude,lon:pos.coords.longitude};
+  document.getElementById('locStatus').textContent='တည်နေရာ ရရှိပါပြီ။';
+ },()=>alert('Location ခွင့်ပြုချက် မရပါ။'),{enableHighAccuracy:true,timeout:10000});
+}
+function applySeller(){
+ const u=JSON.parse(localStorage.getItem('mm_user')||'null');
+ const n=document.getElementById('sellerName').value.trim(),s=document.getElementById('storeName').value.trim(),r=document.getElementById('nrc').value.trim();
+ if(!u){alert('အရင်ဆုံး အကောင့်ဝင်ပါ။');return;}
+ if(u.age!==null && u.age<18){alert('ဆိုင်ဖွင့်ရန် အသက် ၁၈ နှစ်ပြည့်ရပါမည်။');return;}
+ if(!n||!s||!r||!loc){alert('အချက်အလက်ဖြည့်ပြီး Location ခွင့်ပြုပါ။');return;}
+ localStorage.setItem('mm_seller',JSON.stringify({name:n,store:s,nrc:r,status:'စစ်ဆေးရန်',date:new Date().toLocaleString()}));
+ alert('Demo Seller လျှောက်လွှာ သိမ်းပြီးပါပြီ。');
+}
+renderProducts();
+</script>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut, updateProfile, onAuthStateChanged,
+  EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendPasswordResetEmail, getIdTokenResult
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7hAt7TKwrtO2RoOXC2OGpVFA5IEW8zh0",
+  authDomain: "myanmar-mall.firebaseapp.com",
+  projectId: "myanmar-mall",
+  storageBucket: "myanmar-mall.firebasestorage.app",
+  messagingSenderId: "248695695011",
+  appId: "1:248695695011:web:70c62d37e3d5eed4b8c116",
+  measurementId: "G-FH48WR07ZL"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = 'my';
+const $ = id => document.getElementById(id);
+const say = msg => alert(msg);
+let finishingSignup = false;
+const DEVELOPER_EMAIL = 'minkhing009886@gmail.com';
+window.mallHasDeveloperClaim = async () => { const u=auth.currentUser; if(!u || (u.email||'').toLowerCase()!==DEVELOPER_EMAIL) return false; try { return (await getIdTokenResult(u,true)).claims.developer===true; } catch(e) { return false; } };
+
+function ageOf(d) {
+  if (!d) return NaN;
+  return Math.floor((Date.now() - new Date(d).getTime()) / 31557600000);
+}
+function saveProfile(user, extra = {}) {
+  const data = {
+    uid: user.uid,
+    name: extra.name || user.displayName || 'အသုံးပြုသူ',
+    age: extra.age ?? null,
+    contact: user.email || '',
+    createdAt: user.metadata?.creationTime || new Date().toISOString(), lastLoginAt: user.metadata?.lastSignInTime || new Date().toISOString()
+  };
+  localStorage.setItem('mm_profile_' + user.uid, JSON.stringify(data));
+  return data;
+}
+function showEntry(mode = 'register') {
+  document.body.classList.add('auth-required');
+  $('registerBox').style.display = mode === 'register' ? 'block' : 'none';
+  $('loginBox').style.display = mode === 'login' ? 'block' : 'none';
+  $('passwordSetupBox').style.display = 'none';
+  $('passwordEmailWrap').style.display = 'none';
+  $('profileState').innerHTML = '';
+}
+function showMall() {
+  document.body.classList.remove('auth-required');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $('home').classList.add('active');
+  renderProfile();
+}
+window.showLogin = () => showEntry('login');
+window.showRegister = () => showEntry('register');
+
+window.showPage = (id, btn) => {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = $(id);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (id === 'cart' && typeof renderCart === 'function') renderCart();
+  if (id === 'profile') renderProfile();
+  if (id === 'developer') { window.openDeveloperConsole(); return; }
+  window.scrollTo(0, 0);
+};
+
+window.chooseSignup = () => {
+  $('signupChoice').style.display = 'none';
+  $('signupDetails').style.display = 'block';
+  $('gmailSignupBtn').style.display = 'block';
+  $('personalDetailsArea').style.display = 'none';
+  $('signupBackBtn').style.display = 'block';
+};
+window.backSignupChoice = () => {
+  $('signupChoice').style.display = 'block';
+  $('signupDetails').style.display = 'none';
+  $('gmailSignupBtn').style.display = 'none';
+  $('personalDetailsArea').style.display = 'none';
+  $('signupBackBtn').style.display = 'none';
+};
+window.startGoogleSignup = async () => {
+  try {
+    finishingSignup = true;
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    window.pendingSignupUser = result.user;
+    $('gmailSignupBtn').style.display = 'none';
+    $('personalDetailsArea').style.display = 'block';
+    say('Gmail ချိတ်ဆက်ပြီးပါပြီ။ အမည်နှင့် မွေးသက္ကရာဇ် ဖြည့်ပါ။');
+  } catch (e) {
+    finishingSignup = false;
+    say('Gmail ချိတ်ဆက်မအောင်မြင်ပါ။ ' + (e.code || e.message));
+  }
+};
+window.continueToPassword = async () => {
+  const user = window.pendingSignupUser || auth.currentUser;
+  const name = $('userName').value.trim(), dob = $('userDob').value;
+  if (!user) return say('အကောင့်အတည်ပြုမှု မတွေ့ပါ။ ပြန်စတင်ပါ။');
+  if (!name || !dob) return say('အမည်နှင့် မွေးသက္ကရာဇ် ဖြည့်ပါ။');
+  const age = ageOf(dob);
+  if (!Number.isFinite(age) || age < 16) return say('အသက် ၁၆ နှစ်ပြည့်မှ အကောင့်ဖွင့်နိုင်ပါသည်။');
+  try {
+    await updateProfile(user, { displayName: name });
+    saveProfile(user, { name, age });
+    $('registerBox').style.display = 'none';
+    $('passwordSetupBox').style.display = 'block';
+    $('passwordEmailWrap').style.display = 'none';
+    $('passwordHint').textContent = 'Gmail အကောင့်နှင့် ချိတ်ဆက်မည့် Password ကို သတ်မှတ်ပါ။';
+    say('ကိုယ်ရေးအချက်အလက် သိမ်းပြီးပါပြီ။ Password သတ်မှတ်ပါ။');
+  } catch (e) {
+    say('အချက်အလက် သိမ်းမရပါ။ ' + (e.code || e.message));
+  }
+};
+window.setInitialPassword = async () => {
+  const p = $('newPassword').value, p2 = $('confirmNewPassword').value;
+  if (p.length < 8) return say('Password အနည်းဆုံး ၈ လုံး ထားပါ။');
+  if (p !== p2) return say('Password နှစ်ခု မတူပါ။');
+  const user = auth.currentUser;
+  if (!user) return say('အကောင့်အတည်ပြုမှု မတွေ့ပါ။ ပြန်စတင်ပါ။');
+  try {
+    if (!user.email) return say('Google Gmail အကောင့်ကို အရင်ချိတ်ဆက်ပါ။');
+    await linkWithCredential(user, EmailAuthProvider.credential(user.email, p));
+    $('newPassword').value = '';
+    $('confirmNewPassword').value = '';
+    $('passwordEmail').value = '';
+    finishingSignup = false;
+    window.pendingSignupUser = null;
+    $('passwordSetupBox').style.display = 'none';
+    saveProfile(auth.currentUser, { age: (JSON.parse(localStorage.getItem("mm_profile_" + auth.currentUser.uid) || "{}").age ?? null) });
+    say('အကောင့်ဖွင့်ပြီးပါပြီ။');
+    showMall();
+  } catch (e) {
+    say('Password ချိတ်ဆက်မရပါ။ ' + (e.code || e.message) + '\nဒီ Email ကို အခြားအကောင့်တွင် အသုံးပြုထားခြင်းရှိမရှိ စစ်ပါ။');
+  }
+};
+window.loginUser = async () => {
+  const raw = $('loginContact').value.trim(), pw = $('loginPassword').value;
+  if (!raw || !pw) return say('Email နှင့် Password ဖြည့်ပါ။');
+  try {
+    await signInWithEmailAndPassword(auth, raw, pw);
+    $('loginPassword').value = '';
+    say('အကောင့်ဝင်ပြီးပါပြီ။');
+    showMall();
+  } catch (e) { say('Email သို့မဟုတ် Password မှားနေပါသည်။ ' + (e.code || e.message)); }
+};
+window.resetLoginPassword = async () => {
+  const email = $('loginContact').value.trim();
+  if (!email) return say('Password ပြန်ယူရန် Gmail လိပ်စာကို အရင်ထည့်ပါ။');
+  try {
+    await sendPasswordResetEmail(auth, email);
+    say('Password ပြန်လည်သတ်မှတ်ရန် Link ကို Gmail သို့ ပို့ပြီးပါပြီ။ Inbox နှင့် Spam ကို စစ်ပါ။');
+  } catch (e) { say('Reset Link မပို့နိုင်ပါ။ ' + (e.code || e.message)); }
+};
+window.openDeveloperConsole = async () => {
+  const user = auth.currentUser;
+  if (!user || (user.email || '').toLowerCase() !== DEVELOPER_EMAIL) {
+    say('Developer အကောင့်တစ်ခုတည်းသာ ဝင်ခွင့်ရှိပါသည်။'); return;
+  }
+  try {
+    const token = await getIdTokenResult(user, true);
+    if (token.claims.developer !== true) {
+      $('developerStatus').textContent = 'Firebase Server မှ Developer ခွင့်ပြုချက် မပေးရသေးပါ။';
+      say('Developer Server permission မရှိသေးပါ။ Firebase Admin SDK ဖြင့် custom claim သတ်မှတ်ရန် လိုအပ်ပါသည်။');
+      return;
+    }
+    $('developerStatus').textContent = 'Developer ခွင့်ပြုချက် အတည်ပြုပြီးပါပြီ။';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    $('developer').classList.add('active');
+    window.scrollTo(0, 0);
+  } catch (e) { say('ခွင့်ပြုချက် စစ်မရပါ။ ' + (e.code || e.message)); }
+};
+window.logoutUser = async () => {
+  try {
+    if (auth.currentUser) await signOut(auth);
+    showEntry('register');
+    say('ထွက်ပြီးပါပြီ။');
+  } catch (e) { say('အကောင့်ထွက်မရပါ။ ' + (e.code || e.message)); }
+};
+window.renderProfile = async () => {
+  const user = auth.currentUser;
+  const state = $('profileState');
+  if (!user) {
+    $('sellerBox').style.display = 'none';
+    state.innerHTML = `<b>အကောင့်ဝင်ရန် လိုအပ်ပါသည်။</b><button class="goldbtn full" onclick="showRegister()">အကောင့်ဖွင့်ရန်</button><button class="outline full" onclick="showLogin()">အကောင့်ဝင်ရန်</button>`;
+    return;
+  }
+  const saved = JSON.parse(localStorage.getItem('mm_profile_' + user.uid) || 'null') || {};
+  let isDeveloper = false; try { isDeveloper = (await getIdTokenResult(user, true)).claims.developer === true; } catch(e) {}
+  const sellerTools = $('sellerTools'); if (sellerTools) sellerTools.style.display = isDeveloper ? 'none' : 'block';
+  const developerButton = (user.email || '').toLowerCase() === DEVELOPER_EMAIL ? '<button class="goldbtn full" onclick="openDeveloperConsole()">🔐 Developer Console</button>' : '';
+  state.innerHTML = `<div class="row"><div class="avatar">${(user.displayName || saved.name || 'U').slice(0,1)}</div><div style="flex:1"><b>${user.displayName || saved.name || 'အသုံးပြုသူ'}</b><div class="small">${user.email || ''}</div><span class="badge">အကောင့်ဝင်ထားသည်</span></div></div>${developerButton}<button class="outline full" onclick="logoutUser()">အကောင့်ထွက်ရန်</button>`;
+  $('sellerBox').style.display = 'none';
+};
+onAuthStateChanged(auth, user => {
+  if (user && !finishingSignup) {
+    showMall();
+  } else if (!user) showEntry('register');
+  else document.body.classList.add('auth-required');
+});
+</script>
+
+
+<script>
+function mallEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function mallAccount(){try{return JSON.parse(localStorage.getItem('mm_active_account')||'null')}catch(e){return null}}
+window.openCreatePost=async function(){const u=mallAccount();if(!u){alert('ပစ္စည်းတင်ရန် အကောင့်ဝင်ပါ။');showPage('profile');return;}const isDev=await window.mallHasDeveloperClaim?.();const seller=JSON.parse(localStorage.getItem('mm_seller_profile_'+u.uid)||'null');if(!isDev&&!seller){alert('ပစ္စည်းတင်ရန် ရောင်းသူအကောင့်ကို အရင်ဖွင့်ပါ။');showPage('profile');return;}showPage('createPost');};
+window.saveSellerAccount=function(){const u=mallAccount();if(!u){alert('အကောင့်ဝင်ပါ။');return;}if(!Number.isFinite(Number(u.age))||Number(u.age)<18){alert('ရောင်းသူအကောင့်ဖွင့်ရန် အသက် ၁၈ နှစ်ပြည့်ရန် လိုအပ်ပါသည်။');return;}const n=document.getElementById('sellerStoreName').value.trim();if(!n){alert('ဆိုင်အမည် ထည့်ပါ။');return;}if(window.mallSaveSeller)window.mallSaveSeller(n);};
+window.publishPost=async function(){const productName=document.getElementById('postProductName').value.trim(),caption=document.getElementById('postCaption').value.trim(),price=Number(document.getElementById('postPrice').value),category=document.getElementById('postCategory').value,file=document.getElementById('postPhoto').files[0];if(!productName||!caption||!Number.isFinite(price)||price<0){alert('ပစ္စည်းအမည်၊ Caption နှင့် မှန်ကန်သောဈေးနှုန်း ဖြည့်ပါ။');return;}try{let imageData='';if(file){if(!file.type.startsWith('image/'))throw new Error('ဓာတ်ပုံဖိုင်သာ ရွေးပါ။');imageData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(new Error('ဓာတ်ပုံဖတ်မရပါ။'));r.onload=()=>{const im=new Image();im.onerror=()=>reject(new Error('ဓာတ်ပုံဖွင့်မရပါ။'));im.onload=()=>{const scale=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.65));};im.src=r.result;};r.readAsDataURL(file);});}if(imageData.length>700000)throw new Error('ဓာတ်ပုံကြီးလွန်းနေပါသည်။ အခြားဓာတ်ပုံရွေးပါ။');await window.mallCreatePost({productName,caption,price,category,imageData});document.getElementById('postProductName').value='';document.getElementById('postCaption').value='';document.getElementById('postPrice').value='';document.getElementById('postPhoto').value='';alert('ပစ္စည်းပို့စ် တင်ပြီးပါပြီ။');showPage('home');}catch(e){alert(e.message||'ပို့စ်တင်မရပါ။');}};
+window.mallRenderPosts=function(posts){window.mallPosts=posts;const me=mallAccount()?.uid;const visiblePosts=(typeof currentCat==='undefined'||currentCat==='အားလုံး')?posts:posts.filter(p=>p.category===currentCat);const html=visiblePosts.length?visiblePosts.map(p=>{const liked=(p.likes||[]).includes(me),comments=(p.comments||[]).map(c=>`<div class="comment-line"><b>${mallEsc(c.name)}:</b> ${mallEsc(c.text)}</div>`).join(''),photo=p.imageData?`<img class="post-photo" src="${p.imageData}" alt="ပစ္စည်းဓာတ်ပုံ">`:'<div class="post-photo-empty">🛍️</div>';return `<article class="post-card"><div class="post-head"><div class="avatar">${mallEsc((p.storeName||p.sellerName||'ဆ').slice(0,1))}</div><div class="post-user"><b>${mallEsc(p.storeName||p.sellerName||'ရောင်းသူ')}${p.badgeType==='blue'?'<span class="name-mark">🔵</span>':p.badgeType==='green'?'<span class="name-mark">🟢</span>':p.badgeType==='black'?'<span class="name-mark">⚫</span>':''}</b><div class="small">${mallEsc(p.sellerName||'')} · ${p.createdAt?new Date(p.createdAt).toLocaleString('my-MM'):''}</div></div><button class="outline" onclick="mallStartChat('${mallEsc(p.sellerUid)}','${mallEsc(p.storeName||p.sellerName||'ရောင်းသူ')}')">💬 စာပို့ရန်</button></div>${photo}<div class="post-content"><div class="post-product">${mallEsc(p.productName)}</div><div class="post-caption">${mallEsc(p.caption)}</div><div class="post-price">${Number(p.price||0).toLocaleString('en-US')} ကျပ်</div><div class="small">အမျိုးအစား - ${mallEsc(p.category||'အခြား')}</div><div class="post-actions"><button class="${liked?'liked':''}" onclick="mallLikePost('${p.id}')">${liked?'❤️':'🤍'} အသဲ ${Number((p.likes||[]).length)}</button><button onclick="mallToggleComments('${p.id}')">💬 မှတ်ချက် ${Number((p.comments||[]).length)}</button><button onclick="mallSharePost('${p.id}')">↗ မျှဝေ</button><button onclick="mallAddToCart('${p.id}')">🛒 ခြင်းထဲထည့်</button></div><div class="comments" id="mall-comments-${p.id}" style="display:none">${comments||'<div class="small">မှတ်ချက် မရှိသေးပါ။</div>'}<div class="comment-form"><input class="field" id="mall-comment-${p.id}" maxlength="500" placeholder="မှတ်ချက်ရေးရန်..."><button class="goldbtn" onclick="mallSendComment('${p.id}')">ပို့</button></div></div></div></article>`;}).join(''):'<div class="empty">ရောင်းသူပို့စ် မရှိသေးပါ။</div>';for(const id of ['homePosts','shopPosts']){const el=document.getElementById(id);if(el)el.innerHTML=html;}if(document.getElementById('cart')?.classList.contains('active'))window.renderCart?.();};
+window.mallLikePost=id=>window.mallDoLike(id);
+window.mallToggleComments=id=>{const e=document.getElementById('mall-comments-'+id);if(e)e.style.display=e.style.display==='none'?'block':'none';};
+window.mallSendComment=id=>{const el=document.getElementById('mall-comment-'+id),v=el.value.trim();if(v){window.mallDoComment(id,v);el.value='';document.getElementById('mall-comments-'+id).style.display='block';}};
+window.mallSharePost=async id=>{const p=(window.mallPosts||[]).find(x=>x.id===id);if(!p)return;const t=`${p.productName}\n${p.caption}\nဈေးနှုန်း - ${Number(p.price).toLocaleString()} ကျပ်\nရောင်းသူ - ${p.storeName||p.sellerName}`;try{if(navigator.share)await navigator.share({title:p.productName,text:t});else{await navigator.clipboard.writeText(t);alert('ပို့စ်အချက်အလက်ကို Copy လုပ်ပြီးပါပြီ။');}}catch(e){}};
+window.mallAddToCart=id=>{const a=JSON.parse(localStorage.getItem('mm_post_cart')||'[]');if(!a.includes(id))a.push(id);localStorage.setItem('mm_post_cart',JSON.stringify(a));alert('ခြင်းတောင်းထဲ ထည့်ပြီးပါပြီ။');};
+window.renderCart=function(){const el=document.getElementById('cartItems'),totalEl=document.getElementById('cartTotal');let total=0,rows=[];if(typeof cart!=='undefined'){cart.forEach((id,i)=>{const p=products.find(x=>x.id===id);if(!p)return;total+=p.price;rows.push(`<div class="listitem"><div class="avatar">${p.icon}</div><div style="flex:1"><b>${mallEsc(p.name)}</b><div class="small">${Number(p.price).toLocaleString()} ကျပ်</div></div><button class="outline" onclick="removeCart(${i})">ဖယ်မယ်</button></div>`);});}const ids=JSON.parse(localStorage.getItem('mm_post_cart')||'[]');ids.forEach((id,i)=>{const p=(window.mallPosts||[]).find(x=>x.id===id);if(!p)return;total+=Number(p.price||0);rows.push(`<div class="listitem"><div class="avatar">🛍️</div><div style="flex:1"><b>${mallEsc(p.productName)}</b><div class="small">${mallEsc(p.storeName||p.sellerName)} · ${Number(p.price||0).toLocaleString()} ကျပ်</div></div><button class="outline" onclick="mallRemovePostCart(${i})">ဖယ်မယ်</button></div>`);});el.innerHTML=rows.join('')||'<div class="empty">ခြင်းတောင်းထဲမှာ ပစ္စည်းမရှိသေးပါ။</div>';totalEl.innerHTML=rows.length?`<div class="box"><div class="row between"><b>စုစုပေါင်း</b><b class="price">${total.toLocaleString()} ကျပ်</b></div><button class="goldbtn full" onclick="alert('Order တင်ရန် Checkout စနစ်ကို ထပ်မံချိတ်ဆက်ရန် လိုအပ်ပါသည်။')">Order တင်မယ်</button></div>`:'';};
+window.mallRemovePostCart=i=>{const ids=JSON.parse(localStorage.getItem('mm_post_cart')||'[]');ids.splice(i,1);localStorage.setItem('mm_post_cart',JSON.stringify(ids));window.renderCart();};
+
+window.mallStartChat=(uid,name)=>window.mallOpenChat(uid,name);
+window.mallRenderInbox=function(chats){const el=document.getElementById('chatInbox');if(!el)return;if(!chats.length){el.innerHTML='<div class="chat-empty">Chat မရှိသေးပါ။ ပစ္စည်းပို့စ်မှ ရောင်းသူကို စာပို့နိုင်ပါသည်။</div>';return;}el.innerHTML=chats.map(c=>`<div class="inbox-item" onclick="mallStartChat('${mallEsc(c.uid)}','${mallEsc(c.name)}')"><div class="avatar">${mallEsc((c.name||'U').slice(0,1))}</div><div class="inbox-info"><b>${mallEsc(c.name)}</b><div class="small">${mallEsc(c.lastMessage||'စာမပို့ရသေးပါ')}</div></div><div style="text-align:right"><div class="small">${c.lastAt?new Date(c.lastAt).toLocaleDateString('my-MM'):''}</div>${c.unread?'<span class="unread-count">1</span>':''}</div></div>`).join('');};
+window.mallRenderMessages=function(messages,other){const el=document.getElementById('chatConversation'),me=mallAccount()?.uid;if(!el)return;el.style.display='block';el.innerHTML=`<div class="conversation-head"><div class="avatar">${mallEsc((other.name||'U').slice(0,1))}</div><div style="flex:1"><b>${mallEsc(other.name)}</b><div class="small">စကားပြောနေသည်</div></div><button class="outline" onclick="document.getElementById('chatConversation').style.display='none'">ပိတ်</button></div><div class="conversation-messages" id="mallMessages">${messages.length?messages.map(m=>`<div class="msg ${m.senderUid===me?'mine':''}">${mallEsc(m.text)}<div class="message-time">${m.createdAt?new Date(m.createdAt).toLocaleTimeString('my-MM',{hour:'2-digit',minute:'2-digit'}):''}</div></div>`).join(''):'<div class="chat-empty">စကားစတင်ပြောနိုင်ပါသည်။</div>'}</div><div class="chatinput"><input id="mallChatText" class="field" style="margin:0" placeholder="စာရိုက်ပါ..." onkeydown="if(event.key==='Enter')mallSendMessage()"><button class="goldbtn" onclick="mallSendMessage()">ပို့မယ်</button></div>`;const m=document.getElementById('mallMessages');if(m)m.scrollTop=m.scrollHeight;};
+window.mallSendMessage=function(){const el=document.getElementById('mallChatText'),v=el?.value.trim();if(v){window.mallDoSend(v);el.value='';}};
+</script>
+<script type="module">
+import {getApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {getFirestore,collection,doc,setDoc,addDoc,getDoc,onSnapshot,query,where,orderBy,updateDoc,deleteDoc,arrayUnion,arrayRemove} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+const auth=getAuth(getApp()),db=getFirestore(getApp());
+let stopInbox=null,stopMessages=null,currentChatId=null,currentOther=null;
+const savedFor=u=>{try{return JSON.parse(localStorage.getItem('mm_profile_'+u.uid)||'{}')}catch(e){return {}}};
+const displayName=u=>u.displayName||savedFor(u).name||'အသုံးပြုသူ';
+let currentAccount=null;
+function listenPosts(){onSnapshot(query(collection(db,'posts'),orderBy('createdAt','desc')),async snap=>{const rows=await Promise.all(snap.docs.map(async d=>{const x={id:d.id,...d.data()};try{const b=await getDoc(doc(db,'userBadges',x.sellerUid));if(b.exists())x.badgeType=b.data().badgeType;}catch(e){}return x;}));window.mallRenderPosts?.(rows);},e=>{console.error(e);const el=document.getElementById('homePosts');if(el)el.innerHTML='<div class="empty">ပို့စ်မဖွင့်နိုင်ပါ။ Firestore Rules ကို စစ်ပါ။</div>';});}
+listenPosts();
+
+window.mallGrantBadge=async()=>{const u=auth.currentUser,uid=document.getElementById('badgeTargetUid').value.trim(),type=document.getElementById('badgeType').value,status=document.getElementById('badgeAdminStatus');if(!u||!uid)return alert('အသုံးပြုသူ UID ဖြည့်ပါ။');if(!/^[A-Za-z0-9_-]{8,128}$/.test(uid))return alert('UID ပုံစံ မမှန်ပါ။');try{if((await u.getIdTokenResult(true)).claims.developer!==true)throw new Error('Developer ခွင့်ပြုချက် မရှိပါ။');await setDoc(doc(db,'userBadges',uid),{badgeType:type,grantedBy:u.uid,updatedAt:Date.now()});status.textContent='Badge ပေးပြီးပါပြီ။';}catch(e){status.textContent='Badge ပေးမရပါ။ '+(e.code||e.message);}};
+window.mallRevokeBadge=async()=>{const u=auth.currentUser,uid=document.getElementById('badgeTargetUid').value.trim(),status=document.getElementById('badgeAdminStatus');if(!u||!uid)return alert('အသုံးပြုသူ UID ဖြည့်ပါ။');try{if((await u.getIdTokenResult(true)).claims.developer!==true)throw new Error('Developer ခွင့်ပြုချက် မရှိပါ။');await deleteDoc(doc(db,'userBadges',uid));status.textContent='Badge ဖြုတ်ပြီးပါပြီ။';}catch(e){status.textContent='Badge ဖြုတ်မရပါ။ '+(e.code||e.message);}};
+window.mallSaveSeller=async storeName=>{const u=auth.currentUser;if(!u)return alert('အကောင့်ဝင်ပါ။');const info=savedFor(u);if(!Number.isFinite(Number(info.age))||Number(info.age)<18)return alert('အသက် ၁၈ နှစ်ပြည့်သူများသာ ရောင်းသူအကောင့်ဖွင့်နိုင်ပါသည်။');try{await setDoc(doc(db,'sellerProfiles',u.uid),{uid:u.uid,storeName,sellerName:displayName(u),updatedAt:Date.now()},{merge:true});localStorage.setItem('mm_seller_profile_'+u.uid,JSON.stringify({storeName,sellerName:displayName(u)}));document.getElementById('sellerAccountStatus').textContent='ဆိုင်အကောင့် ဖွင့်ထားသည်။ ပစ္စည်းတင်နိုင်ပါသည်။';alert('ဆိုင်အကောင့် သိမ်းပြီးပါပြီ။');}catch(e){alert('ဆိုင်အကောင့် သိမ်းမရပါ။ '+(e.code||e.message));}};
+window.mallCreatePost=async data=>{const u=auth.currentUser;if(!u)throw new Error('အကောင့်ဝင်ပါ။');const isDev=(u.email||'').toLowerCase()==='minkhing009886@gmail.com' && (await u.getIdTokenResult(true)).claims.developer===true;let storeName='';if(isDev){storeName='MINKHAING';}else{const info=savedFor(u);if(!Number.isFinite(Number(info.age))||Number(info.age)<18)throw new Error('ရောင်းသူအကောင့်အတွက် အသက် ၁၈ နှစ်ပြည့်ရန် လိုအပ်ပါသည်။');const seller=await getDoc(doc(db,'sellerProfiles',u.uid));if(!seller.exists())throw new Error('ဆိုင်အကောင့်ကို အရင်ဖွင့်ပါ။');storeName=seller.data().storeName;}await addDoc(collection(db,'posts'),{...data,sellerUid:u.uid,sellerName:displayName(u),storeName,likes:[],comments:[],createdAt:Date.now()});};
+window.mallDoLike=async id=>{const u=auth.currentUser;if(!u)return alert('အသဲပေးရန် အကောင့်ဝင်ပါ။');try{const r=doc(db,'posts',id),s=await getDoc(r);if(!s.exists())return;const a=s.data().likes||[];await updateDoc(r,{likes:a.includes(u.uid)?arrayRemove(u.uid):arrayUnion(u.uid)});}catch(e){alert('အသဲပေးမရပါ။ '+(e.code||e.message));}};
+window.mallDoComment=async(id,text)=>{const u=auth.currentUser;if(!u)return alert('မှတ်ချက်ရေးရန် အကောင့်ဝင်ပါ။');try{await updateDoc(doc(db,'posts',id),{comments:arrayUnion({uid:u.uid,name:displayName(u),text,createdAt:Date.now()})});}catch(e){alert('မှတ်ချက်ပို့မရပါ။ '+(e.code||e.message));}};
+function listenInbox(u){if(stopInbox)stopInbox();stopInbox=onSnapshot(query(collection(db,'chats'),where('participants','array-contains',u.uid)),snap=>{const items=snap.docs.map(d=>{const x=d.data(),other=(x.participants||[]).find(v=>v!==u.uid),person=(x.participantsData||{})[other]||{};return{uid:other,name:person.name||'အသုံးပြုသူ',lastMessage:x.lastMessage||'',lastAt:x.lastAt||0,unread:(x.lastMessageSenderUid&&x.lastMessageSenderUid!==u.uid&&(x.lastAt||0)>((x.lastReadAt||{})[u.uid]||0))?1:0};}).sort((a,b)=>b.lastAt-a.lastAt);window.mallRenderInbox?.(items);},e=>{console.error(e);window.mallRenderInbox?.([]);});}
+window.mallOpenChat=async(uid,name)=>{const u=auth.currentUser;if(!u)return alert('စာပို့ရန် အကောင့်ဝင်ပါ။');if(!uid||uid===u.uid)return alert('ကိုယ့်အကောင့်ကို ကိုယ်စာပို့၍ မရပါ။');const ids=[u.uid,uid].sort(),id=ids.join('__'),meName=displayName(u);try{await setDoc(doc(db,'chats',id),{participants:ids,participantsData:{[u.uid]:{name:meName},[uid]:{name:name||'အသုံးပြုသူ'}},lastAt:Date.now()},{merge:true});currentChatId=id;currentOther={uid,name:name||'အသုံးပြုသူ'};await updateDoc(doc(db,'chats',id),{['lastReadAt.'+u.uid]:Date.now()}).catch(()=>{});if(stopMessages)stopMessages();stopMessages=onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('createdAt','asc')),snap=>window.mallRenderMessages?.(snap.docs.map(d=>d.data()),currentOther),e=>alert('စာများ မဖွင့်နိုင်ပါ။ '+(e.code||e.message)));showPage('chat');document.getElementById('chatConversation').style.display='block';}catch(e){alert('Chat မဖွင့်နိုင်ပါ။ '+(e.code||e.message));}};
+window.mallDoSend=async text=>{const u=auth.currentUser;if(!u||!currentChatId||!currentOther)return alert('Inbox ထဲမှ အကောင့်တစ်ခုကို အရင်ရွေးပါ။');try{await addDoc(collection(db,'chats',currentChatId,'messages'),{senderUid:u.uid,text,createdAt:Date.now()});await updateDoc(doc(db,'chats',currentChatId),{lastMessage:text,lastAt:Date.now(),lastMessageSenderUid:u.uid});}catch(e){alert('စာပို့မရပါ။ '+(e.code||e.message));}};
+onAuthStateChanged(auth,u=>{if(stopInbox){stopInbox();stopInbox=null;}if(u){const old=savedFor(u),account={uid:u.uid,name:displayName(u),age:old.age??null,contact:u.email||''};currentAccount=account;localStorage.setItem('mm_active_account',JSON.stringify(account));listenInbox(u);getDoc(doc(db,'sellerProfiles',u.uid)).then(s=>{const profile=s.exists()?s.data():null;if(profile){localStorage.setItem('mm_seller_profile_'+u.uid,JSON.stringify(profile));const input=document.getElementById('sellerStoreName'),status=document.getElementById('sellerAccountStatus');if(input)input.value=profile.storeName||'';if(status)status.textContent='ဆိုင်အကောင့် ဖွင့်ထားသည်။ ပစ္စည်းတင်နိုင်ပါသည်။';}}).catch(console.error);}else{currentAccount=null;localStorage.removeItem('mm_active_account');if(stopMessages){stopMessages();stopMessages=null;}currentChatId=null;currentOther=null;}});
+</script>
+
+</body></html>
